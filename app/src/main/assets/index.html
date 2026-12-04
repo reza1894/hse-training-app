@@ -68,6 +68,13 @@ table{border-radius:12px;overflow:hidden}th{background:var(--pr);color:#2b2200}t
 .wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--mu);font-size:12px;margin:12px 0 4px}
 .gd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.gd b{font-weight:500;padding:11px 0;border-radius:12px;cursor:pointer}.gd .sel{background:var(--pr);color:#2b2200;font-weight:700}.gd .td{box-shadow:inset 0 0 0 2px var(--pr)}
 #sp{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#ffe66d,#f5b800);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700;color:#2b2200;transition:opacity .3s}
+.fl{display:block;font-size:13px;color:var(--mu);margin-bottom:10px}
+.cb{display:flex;justify-content:space-between;align-items:center;min-height:46px;cursor:pointer}.cb i{font-style:normal;color:var(--mu)}.ph{color:var(--mu)}
+.pr .cb{margin:0;flex:1 1 100%}
+.sh{animation:sl .25s}@keyframes sl{from{transform:translateY(100%)}to{transform:none}}
+.gp{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 12px}
+#sl{max-height:42vh;overflow:auto;margin-top:10px;overscroll-behavior:contain}
+.it{padding:13px 12px;border-radius:12px;display:flex;justify-content:space-between;cursor:pointer}.it:active,.it.on{background:var(--ac)}.it.add{color:#8a5a00;font-weight:700;background:var(--ac);margin-bottom:4px}
 </style></head><body><div id="sp"><svg width="130" height="130" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2b2200"/><path d="M8 24a12 12 0 0 1 24 0z" fill="#f5b800"/><rect x="6" y="24" width="28" height="4" rx="2" fill="#f5b800"/><rect x="18" y="9" width="4" height="9" fill="#2b2200" opacity=".35"/></svg><div>آموزش‌های HSE</div></div>
 <header><button onclick="dr(1)">☰</button><span id="ttl">ثبت اطلاعات</span>
 <svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2b2200"/><path d="M8 24a12 12 0 0 1 24 0z" fill="#f5b800"/><rect x="6" y="24" width="28" height="4" rx="2" fill="#f5b800"/><rect x="18" y="9" width="4" height="9" fill="#2b2200" opacity=".35"/></svg></header>
@@ -93,6 +100,7 @@ function j2g(jy,jm,jd){jy+=1595;var days=-355668+365*jy+~~(jy/33)*8+~~(((jy%33)+
 const dim=(y,m)=>m<7?31:m<12?30:(g2j(...j2g(y,12,30)).join()==[y,12,30].join()?30:29);
 const now=new Date(),J=g2j(now.getFullYear(),now.getMonth()+1,now.getDate());
 const js=(y,m,d)=>y+'/'+pad(m)+'/'+pad(d),pad=n=>String(n).padStart(2,'0');
+let F0={tr:'',ty:'',tp:'',pl:''};
 let PG='e',R='p',P=[{n:'',k:'شرکتی',c:''}],DT=js(...J),CH=[],ASC=true,SO='a',Q='',FL={y:'',m:'',t:''};
 function applyTh(){const t=D.th=='a'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):D.th=='d'?'dark':'light';document.documentElement.dataset.t=t}
 function setTh(v){D.th=v;save();applyTh()}
@@ -105,18 +113,25 @@ function fill(){const m={tr:'dtr',ty:'dty',tp:'dtp',co:'dco',pl:'dpl'};for(const
 function addTo(k,v){v=(v||'').trim();if(v&&!D.l[k].includes(v))D.l[k].push(v)}
 function render(){fill();document.querySelectorAll('#dr nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==PG));
 $('#th').value=D.th;const T={e:'ثبت اطلاعات',r:'گزارشات',l:'لیست‌های کشویی',x:'خروجی و ورودی'};$('#ttl').textContent='⛑️ '+T[PG];({e:rE,r:rR,l:rL,x:rX})[PG]()}
+const ICO={tr:'👤',ty:'🏷️',tp:'📚',pl:'📍',co:'🏗️'},TT={tr:'آموزش‌دهنده',ty:'نوع آموزش',tp:'موضوع آموزش',pl:'محل آموزش',co:'نام پیمانکار'};
+const cbh=k=>(F0[k]?H(F0[k]):'<span class=ph>انتخاب یا تایپ...</span>')+'<i>▾</i>',ucb=k=>{const e=document.querySelector('[data-k='+k+']');if(e)e.innerHTML=cbh(k)};
+const cb=k=>`<div class=fl>${ICO[k]} ${TT[k]}<button type=button class="in cb" data-k="${k}" onclick="pk('${k}',F0.${k},v=>{F0.${k}=v;ucb('${k}')})">${cbh(k)}</button></div>`;
+function pk(k,cur,set){const w=document.createElement('div');w.className='mo';w.innerHTML=`<div class=sh><div class=gp></div><div class=ch><i>${ICO[k]}</i>${TT[k]}</div><input id=sq placeholder="جستجو یا تایپ برای افزودن..." autocomplete=off><div id=sl></div></div>`;document.body.appendChild(w);
+const pick=v=>{v=(v||'').trim();if(!v)return;addTo(k,v);save();w.remove();set(v)};
+const dw=()=>{const q=$('#sq').value.trim(),L=D.l[k].filter(x=>x.includes(q));let h=q&&!D.l[k].includes(q)?`<div class="it add" data-v="${H(q)}">＋ افزودن «${H(q)}»</div>`:'';h+=L.map(x=>`<div class="it${x==cur?' on':''}" data-v="${H(x)}"><span>${H(x)}</span>${x==cur?'<b>✓</b>':''}</div>`).join('');$('#sl').innerHTML=h||'<p class=mu style="text-align:center">موردی نیست؛ نام را تایپ کنید تا اضافه شود</p>'};
+w.onclick=e=>{if(e.target==w)w.remove()};$('#sl').onclick=e=>{const t=e.target.closest('.it');if(t)pick(t.dataset.v)};$('#sq').oninput=dw;$('#sq').onkeydown=e=>{if(e.key=='Enter')pick($('#sq').value)};dw()}
 /* entry */
 function rE(){$('#m').innerHTML=`<div class=card><div class=ch><i>🗓️</i>اطلاعات پایه آموزش</div>
 <label>📅 تاریخ<button class=in id=fd onclick=pickDate()>${pd(DT)}</button></label>
 <label>🕐 ساعت<input type=time id=ft value="${pad(now.getHours())}:${pad(now.getMinutes())}"></label>
-<label>👤 آموزش‌دهنده<input id=ftr list=dtr placeholder="انتخاب یا تایپ"></label>
-<label>🏷️ نوع آموزش<input id=fty list=dty placeholder="انتخاب یا تایپ"></label>
-<label>📚 موضوع آموزش<input id=ftp list=dtp placeholder="انتخاب یا تایپ"></label>
-<label>📍 محل آموزش<input id=fpl list=dpl></label>
+${cb('tr')}
+${cb('ty')}
+${cb('tp')}
+${cb('pl')}
 <label>⏱️ مدت آموزش<div class=r><input type=number id=fh min=0 placeholder="ساعت"><input type=number id=fmi min=0 max=59 placeholder="دقیقه"></div></label></div>
 <div class=card><div class=ch><i>👥</i>افراد آموزش‌دیده</div><div id=pp></div><button class=b onclick=addP()>＋ افزودن فرد</button></div>
 <button class=big onclick=saveS()>✔ ثبت آموزش</button>`;rP()}
-function rP(){$('#pp').innerHTML=P.map((p,i)=>`<div class=pr><input placeholder="نام و نام خانوادگی" value="${H(p.n)}" oninput="P[${i}].n=this.value"><select onchange="P[${i}].k=this.value;rP()"><option${p.k=='شرکتی'?' selected':''}>شرکتی</option><option${p.k=='پیمانکاری'?' selected':''}>پیمانکاری</option></select>${p.k=='پیمانکاری'?`<input list=dco placeholder="نام پیمانکار" value="${H(p.c)}" oninput="P[${i}].c=this.value" style="flex-basis:70%">`:''}<button class=b onclick="P.splice(${i},1);if(!P.length)addP();else rP()">✕</button></div>`).join('')}
+function rP(){$('#pp').innerHTML=P.map((p,i)=>`<div class=pr><input placeholder="نام و نام خانوادگی" value="${H(p.n)}" oninput="P[${i}].n=this.value"><select onchange="P[${i}].k=this.value;rP()"><option${p.k=='شرکتی'?' selected':''}>شرکتی</option><option${p.k=='پیمانکاری'?' selected':''}>پیمانکاری</option></select>${p.k=='پیمانکاری'?`<button type=button class="in cb" onclick="pk('co',P[${i}].c,v=>{P[${i}].c=v;rP()})">${p.c?'🏗️ '+H(p.c):'<span class=ph>🏗️ انتخاب یا تایپ نام پیمانکار...</span>'}<i>▾</i></button>`:''}<button class=b onclick="P.splice(${i},1);if(!P.length)addP();else rP()">✕</button></div>`).join('')}
 function addP(){P.push({n:'',k:'شرکتی',c:''});rP()}
 function pickDate(){let[y,m,d]=DT.split('/').map(Number);const w=document.createElement('div');w.className='mo';document.body.appendChild(w);
 const draw=()=>{const g=j2g(y,m,1),off=(new Date(g[0],g[1]-1,g[2]).getDay()+1)%7,n=dim(y,m);if(d>n)d=n;let c='';for(let i=0;i<off;i++)c+='<i></i>';for(let k=1;k<=n;k++)c+=`<b class="dy${k==d?' sel':''}${y==J[0]&&m==J[1]&&k==J[2]?' td':''}" data-d=${k}>${F(k)}</b>`;
@@ -129,12 +144,12 @@ w.querySelector('#td').onclick=()=>{[y,m,d]=J;draw()};
 w.querySelector('#ok').onclick=()=>{DT=js(y,m,d);w.remove();$('#fd').textContent=pd(DT)}};
 w.onclick=e=>{if(e.target==w)w.remove()};draw()}
 function saveS(){const v=i=>$('#'+i).value.trim(),du=(+v('fh')||0)*60+(+v('fmi')||0),ppl=P.filter(p=>p.n.trim()).map(p=>({n:p.n.trim(),k:p.k,c:p.k=='پیمانکاری'?p.c.trim():''}));
-if(!v('ftr')||!v('fty')||!v('ftp')||!du||!ppl.length)return toast('آموزش‌دهنده، نوع، موضوع، مدت و حداقل یک فرد را وارد کنید');
-D.s.push({d:DT,t:v('ft'),tr:v('ftr'),ty:v('fty'),tp:v('ftp'),pl:v('fpl'),du,p:ppl});
-addTo('tr',v('ftr'));addTo('ty',v('fty'));addTo('tp',v('ftp'));addTo('pl',v('fpl'));ppl.forEach(p=>addTo('co',p.c));save();P=[{n:'',k:'شرکتی',c:''}];toast('ثبت شد ✔');render()}
+if(!F0.tr||!F0.ty||!F0.tp||!du||!ppl.length)return toast('آموزش‌دهنده، نوع، موضوع، مدت و حداقل یک فرد را وارد کنید');
+D.s.push({d:DT,t:v('ft'),tr:F0.tr,ty:F0.ty,tp:F0.tp,pl:F0.pl,du,p:ppl});ppl.forEach(p=>addTo('co',p.c));save();F0={tr:'',ty:'',tp:'',pl:''};P=[{n:'',k:'شرکتی',c:''}];toast('ثبت شد ✔');render()}
 /* reports */
-const flat=()=>D.s.flatMap(s=>s.p.map(p=>({s,p})));
-function rR(){const fl=flat(),tm=D.s.reduce((a,x)=>a+x.du*x.p.length,0);$('#m').innerHTML=`<div class=st><div><b>${F(D.s.length)}</b>جلسه</div><div><b>${F(new Set(fl.map(x=>x.p.n+'|'+x.p.k+'|'+x.p.c)).size)}</b>نفر</div><div><b>${fm(tm)}</b>نفر-ساعت</div></div><div class=tabs>${[['p','👥 افراد'],['t','📚 موضوعات'],['c','🥧 نمودار']].map(t=>`<button class="${R==t[0]?'on':''}" onclick="R='${t[0]}';rR()">${t[1]}</button>`).join('')}</div><div id=rb></div>`;({p:rPeople,t:rTopics,c:rCharts})[R]()}
+const fs=()=>D.s.filter(s=>(!FL.y||s.d.slice(0,4)==FL.y)&&(!FL.m||s.d.slice(5,7)==FL.m)),flatA=()=>D.s.flatMap(s=>s.p.map(p=>({s,p}))),flat=()=>fs().flatMap(s=>s.p.map(p=>({s,p})));
+function rR(){const ss=fs(),tm=ss.reduce((a,x)=>a+x.du*x.p.length,0),ys=[...new Set(D.s.map(s=>s.d.slice(0,4)))].sort(),pp=new Set(flat().map(x=>x.p.n+'|'+x.p.k+'|'+x.p.c)).size;
+$('#m').innerHTML=`<div class=card style="padding:10px"><div class=r><select onchange="FL.y=this.value;rR()"><option value="">همه سال‌ها</option>${ys.map(y=>`<option value=${y}${FL.y==y?' selected':''}>${pd(y)}</option>`).join('')}</select><select onchange="FL.m=this.value;rR()"><option value="">همه ماه‌ها</option>${MN.map((n,i)=>`<option value=${pad(i+1)}${FL.m==pad(i+1)?' selected':''}>${n}</option>`).join('')}</select></div></div><div class=st><div><b>${F(ss.length)}</b>جلسه</div><div><b>${F(pp)}</b>نفر</div><div><b>${fm(tm)}</b>نفر-ساعت</div></div><div class=tabs>${[['p','👥 افراد'],['t','📚 موضوعات'],['c','🥧 نمودار']].map(t=>`<button class="${R==t[0]?'on':''}" onclick="R='${t[0]}';rR()">${t[1]}</button>`).join('')}</div><div id=rb></div>`;({p:rPeople,t:rTopics,c:rCharts})[R]()}
 function rPeople(){$('#rb').innerHTML=`<div class=card><input id=q placeholder="🔍 جستجوی نام..." value="${H(Q)}" oninput="Q=this.value;lp()"><div class=r style="margin-top:8px"><select id=so onchange="SO=this.value;lp()"><option value=a${SO=='a'?' selected':''}>ترتیب حروف الفبا</option><option value=t${SO=='t'?' selected':''}>ترتیب زمان</option></select><button class=b onclick="ASC=!ASC;lp()" id=dirb></button></div></div><div class=card id=pl></div>`;lp()}
 function lp(){const M={};flat().forEach(({s,p})=>{const k=[p.n,p.k,p.c].join('|');(M[k]=M[k]||{...p,m:0,l:[]});M[k].m+=s.du;M[k].l.push(s)});
 let A=Object.values(M).filter(x=>x.n.includes(Q.trim()));A.forEach(x=>x.last=x.l.map(s=>s.d+s.t).sort().pop());
@@ -143,8 +158,7 @@ $('#dirb').textContent=ASC?'↑ اول به آخر':'↓ آخر به اول';win
 $('#pl').innerHTML=A.length?A.map((x,i)=>`<div class=row onclick=pm(${i})><div class=av>${H(x.n.trim()[0]||'؟')}</div><div class=gr><b>${H(x.n)}</b><small>${x.k=='پیمانکاری'?'🏗️ '+H(x.c||'پیمانکار'):'🏢 شرکتی'}</small></div><span class=pill>${fm(x.m)}</span></div>`).join(''):'<p class=mu>موردی یافت نشد</p>'}
 function modal(h){const w=document.createElement('div');w.className='mo';w.innerHTML='<div>'+h+'</div>';w.onclick=e=>{if(e.target==w)w.remove()};document.body.appendChild(w)}
 function pm(i){const x=PA[i];modal(`<b>${H(x.n)}</b><span class=tag>${x.k=='پیمانکاری'?H(x.c):'شرکتی'}</span><table style="margin-top:10px"><tr><th>موضوع</th><th>تاریخ</th><th>مدت</th><th>آموزش‌دهنده</th></tr>${x.l.sort((a,b)=>b.d.localeCompare(a.d)).map(s=>`<tr><td>${H(s.tp)}</td><td>${pd(s.d)}</td><td>${fm(s.du)}</td><td>${H(s.tr)}</td></tr>`).join('')}<tr><th>جمع کل</th><th></th><th>${fm(x.m)}</th><th></th></tr></table>`)}
-function rTopics(){const ys=[...new Set(D.s.map(s=>s.d.slice(0,4)))].sort();
-$('#rb').innerHTML=`<div class=card><div class=r><select onchange="FL.y=this.value;tt()"><option value="">همه سال‌ها</option>${ys.map(y=>`<option value=${y}${FL.y==y?' selected':''}>${F(y)}</option>`).join('')}</select><select onchange="FL.m=this.value;tt()"><option value="">همه ماه‌ها</option>${MN.map((n,i)=>`<option value=${pad(i+1)}${FL.m==pad(i+1)?' selected':''}>${n}</option>`).join('')}</select></div><select onchange="FL.t=this.value;tt()"><option value="">همه آموزش‌دهندگان</option>${D.l.tr.map(t=>`<option${FL.t==t?' selected':''}>${H(t)}</option>`).join('')}</select></div><div class=card id=tb></div>`;tt()}
+function rTopics(){$('#rb').innerHTML=`<div class=card><select onchange="FL.t=this.value;tt()" style="margin:0"><option value="">همه آموزش‌دهندگان</option>${D.l.tr.map(t=>`<option${FL.t==t?' selected':''}>${H(t)}</option>`).join('')}</select></div><div class=card id=tb></div>`;tt()}
 function tt(){const M={};D.s.filter(s=>(!FL.y||s.d.slice(0,4)==FL.y)&&(!FL.m||s.d.slice(5,7)==FL.m)&&(!FL.t||s.tr==FL.t)).forEach(s=>{const o=M[s.tp]=M[s.tp]||{c:0,k:0};s.p.forEach(p=>o[p.k=='شرکتی'?'c':'k']+=s.du)});
 const A=Object.entries(M);$('#tb').innerHTML=A.length?`<table><tr><th>موضوع</th><th>شرکتی</th><th>پیمانکار</th><th>جمع</th></tr>${A.map(([t,o])=>`<tr><td>${H(t)}</td><td>${fm(o.c)}</td><td>${fm(o.k)}</td><td>${fm(o.c+o.k)}</td></tr>`).join('')}</table><p class=mu>مدت‌ها بر حسب نفر-ساعت (ساعت:دقیقه)</p>`:'<p class=mu>داده‌ای نیست</p>'}
 function agg(f){const M={};flat().forEach(({s,p})=>{const k=f(s,p);if(!k)return;const o=M[k]=M[k]||{l:k,n:0,m:0};o.n++;o.m+=s.du});return Object.values(M)}
@@ -157,7 +171,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('.sg');if(g){cons
 function rL(){$('#m').innerHTML=LN.map(([k,n])=>`<div class=card><div class=ch><i>🗂️</i>${n}</div><div class=r style="margin:8px 0"><input id=ad_${k} placeholder="افزودن مورد جدید"><button class=b onclick="addTo('${k}',$('#ad_${k}').value);save();rL()">＋</button></div>${D.l[k].map((x,i)=>`<span class=chip>${H(x)}<i onclick="D.l['${k}'].splice(${i},1);save();rL()">✕</i></span>`).join('')}</div>`).join('')}
 /* export/import */
 const COLS=['تاریخ','ساعت','آموزش‌دهنده','نوع آموزش','موضوع','محل','مدت (دقیقه)','نام و نام خانوادگی','نوع نیرو','پیمانکار'];
-const rows=()=>flat().map(({s,p})=>[s.d,s.t,s.tr,s.ty,s.tp,s.pl,s.du,p.n,p.k,p.c]);
+const rows=()=>flatA().map(({s,p})=>[s.d,s.t,s.tr,s.ty,s.tp,s.pl,s.du,p.n,p.k,p.c]);
 function rX(){$('#m').innerHTML=`<div class=card><div class=ch><i>📤</i>خروجی</div><p class=mu>همه اطلاعات ثبت‌شده و گزارش‌ها</p><button class=big onclick=xl()>📗 خروجی اکسل</button><div style="height:8px"></div><button class=big onclick=pdf() style="background:var(--ac);border:1px solid var(--pr)">📕 خروجی PDF</button></div>
 <div class=card><div class=ch><i>📥</i>دریافت گزارش (ورودی اکسل)</div><p class=mu>فایل اکسل خروجی همین برنامه را انتخاب کنید؛ داده‌ها به اطلاعات فعلی اضافه می‌شوند.</p><input type=file accept=".xlsx,.xls" onchange="imp(this.files[0])"></div>`}
 function pdf(){const r=rows();$('#prt').innerHTML=`<h3 dir=rtl style="text-align:center">گزارش آموزش‌های HSE</h3><table dir=rtl border=1 style="font-size:11px"><tr>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${H(c)}</td>`).join('')}</tr>`).join('')}</table>`;document.body.classList.add('pm');
@@ -183,7 +197,7 @@ if(m==8)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(n
 function psh(x,ss){const R=[];for(const m of x.matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){const a=m[1],b=m[2]||'',rf=/r="([A-Z]+)(\d+)"/.exec(a);if(!rf)continue;const ci=rf[1].split('').reduce((q,c)=>q*26+c.charCodeAt(0)-64,0)-1,t=(/t="(\w+)"/.exec(a)||[])[1];let v;
 if(t=='inlineStr')v=[...b.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(q=>q[1]).join('');else{const q=/<v>([\s\S]*?)<\/v>/.exec(b);if(!q)continue;v=t=='s'?ss[+q[1]]:q[1]}(R[rf[2]-1]=R[rf[2]-1]||[])[ci]=un(String(v))}return R}
 const dl=async(b,n)=>{if(window.AB){try{const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});AB.save(n,d)}catch(e){toast('خطا در ذخیره فایل')}return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove()};
-function xl(){const M={},T={};flat().forEach(({s,p})=>{const k=[p.n,p.k,p.c].join('|');(M[k]=M[k]||[p.n,p.k,p.c,0])[3]+=s.du;const o=T[s.tp]=T[s.tp]||[s.tp,0,0];o[p.k=='شرکتی'?1:2]+=s.du});
+function xl(){const M={},T={};flatA().forEach(({s,p})=>{const k=[p.n,p.k,p.c].join('|');(M[k]=M[k]||[p.n,p.k,p.c,0])[3]+=s.du;const o=T[s.tp]=T[s.tp]||[s.tp,0,0];o[p.k=='شرکتی'?1:2]+=s.du});
 dl(mkx([['داده ها',[COLS,...rows()]],['افراد',[['نام','نوع نیرو','پیمانکار','جمع (دقیقه)'],...Object.values(M)]],['موضوعات',[['موضوع','شرکتی (دقیقه)','پیمانکار (دقیقه)'],...Object.values(T)]]]),'HSE-Training.xlsx')}
 async function imp(f){if(!f)return;try{const Z=await unz(await f.arrayBuffer()),ss=Z['xl/sharedStrings.xml']?[...Z['xl/sharedStrings.xml'].matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>[...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(q=>q[1]).join('')):[];
 const sh=[...Z['xl/workbook.xml'].matchAll(/<sheet [^>]*>/g)].map(m=>[(/name="([^"]*)"/.exec(m[0])||[])[1],(/r:id="([^"]*)"/.exec(m[0])||[])[1]]),rl={};for(const m of Z['xl/_rels/workbook.xml.rels'].matchAll(/<Relationship [^>]*>/g))rl[(/Id="([^"]*)"/.exec(m[0])||[])[1]]=(/Target="([^"]*)"/.exec(m[0])||[])[1];
