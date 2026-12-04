@@ -40,18 +40,47 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2b2200;color:#ffe27a;padding:10px 18px;border-radius:20px;z-index:30;display:none;font-size:14px}
 #prt{display:none}
 @media print{body.pm>*:not(#prt){display:none!important}body.pm #prt{display:block}}
-</style></head><body>
+
+body{background:linear-gradient(180deg,#ffe98a 0,var(--bg) 240px) fixed}[data-t=dark] body{background:var(--bg)}
+html.lock,body.lock{overflow:hidden;height:100%}
+header{box-shadow:0 3px 12px #b8860b44;background:linear-gradient(135deg,#ffd43b,#f5b800)}
+main{animation:up .35s}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{border:0;border-radius:20px;padding:16px;box-shadow:0 3px 14px #b8860b24}
+input,select,.in{border:1.5px solid var(--bd);border-radius:12px;padding:11px 12px;transition:.15s}
+input:focus,select:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px #f5b80044}
+.ch{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin-bottom:14px}.ch i{font-style:normal;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#ffe066,#f5b800);display:grid;place-items:center}
+button.big{background:linear-gradient(135deg,#ffd43b,#f5b800);box-shadow:0 4px 12px #f5b80066;border-radius:14px}
+button.b{border-radius:12px}
+.tabs{background:var(--card);padding:5px;border-radius:16px;box-shadow:0 2px 8px #b8860b1f}.tabs button{border:0;background:none;border-radius:12px}.tabs .on{background:linear-gradient(135deg,#ffd43b,#f5b800)}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.st div{background:linear-gradient(135deg,#ffd43b,#f5b800);color:#2b2200;border-radius:16px;padding:10px 4px;text-align:center;font-size:12px;box-shadow:0 3px 10px #f5b80055}.st b{display:block;font-size:19px}
+.pr{background:var(--bg);border:0;border-radius:14px;padding:10px}
+.row{border:0;background:var(--bg);border-radius:14px;margin-bottom:8px;padding:10px 12px;gap:10px;cursor:pointer}.row:active{background:var(--ac)}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffd43b,#f5b800);color:#2b2200;display:grid;place-items:center;font-weight:700;flex:none}
+.gr{flex:1;display:flex;flex-direction:column;gap:3px}.gr small{color:var(--mu)}
+.pill{background:var(--ac);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700}
+table{border-radius:12px;overflow:hidden}th{background:var(--pr);color:#2b2200}tr:nth-child(even) td{background:var(--bg)}
+.dh{background:linear-gradient(135deg,#ffd43b,#f5b800);padding:28px 18px}
+#dr nav{padding:8px}#dr nav button{border:0;border-radius:12px;margin-bottom:4px;padding:13px 14px}#dr nav .on{background:linear-gradient(135deg,#ffe066,#f5b800);color:#2b2200}
+#dr{overscroll-behavior:contain;touch-action:none}#ov{touch-action:none}
+.df a{color:var(--tx);font-weight:700;text-decoration:underline}
+.cal{padding-bottom:8px}.ch2{display:flex;align-items:center;justify-content:space-between;gap:6px}.ch2 span{display:flex;gap:6px;flex:1}.ch2 select{margin:0}
+.nv{width:40px;height:40px;border:0;border-radius:12px;background:var(--ac);color:var(--tx);font-size:22px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--mu);font-size:12px;margin:12px 0 4px}
+.gd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.gd b{font-weight:500;padding:11px 0;border-radius:12px;cursor:pointer}.gd .sel{background:var(--pr);color:#2b2200;font-weight:700}.gd .td{box-shadow:inset 0 0 0 2px var(--pr)}
+#sp{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#ffe66d,#f5b800);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:24px;font-weight:700;color:#2b2200;transition:opacity .3s}
+</style></head><body><div id="sp"><svg width="130" height="130" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2b2200"/><path d="M8 24a12 12 0 0 1 24 0z" fill="#f5b800"/><rect x="6" y="24" width="28" height="4" rx="2" fill="#f5b800"/><rect x="18" y="9" width="4" height="9" fill="#2b2200" opacity=".35"/></svg><div>آموزش‌های HSE</div></div>
 <header><button onclick="dr(1)">☰</button><span id="ttl">ثبت اطلاعات</span>
 <svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2b2200"/><path d="M8 24a12 12 0 0 1 24 0z" fill="#f5b800"/><rect x="6" y="24" width="28" height="4" rx="2" fill="#f5b800"/><rect x="18" y="9" width="4" height="9" fill="#2b2200" opacity=".35"/></svg></header>
 <div id="ov" onclick="dr(0)"></div>
-<aside id="dr"><div class="dh">⛑️ آموزش HSE</div>
+<aside id="dr"><div class="dh"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#2b2200"/><path d="M8 24a12 12 0 0 1 24 0z" fill="#f5b800"/><rect x="6" y="24" width="28" height="4" rx="2" fill="#f5b800"/><rect x="18" y="9" width="4" height="9" fill="#2b2200" opacity=".35"/></svg> آموزش HSE</div>
 <nav><button data-p="e">📝 ۱. ثبت اطلاعات</button><button data-p="r">📊 ۲. گزارشات</button><button data-p="l">🗂️ لیست‌های کشویی</button><button data-p="x">💾 خروجی و ورودی</button></nav>
-<div class="df"><select id="th" onchange="setTh(this.value)"><option value="a">🌓 تم خودکار</option><option value="l">☀️ تم روشن</option><option value="d">🌙 تم تاریک</option></select>نسخه برنامه: V.1.0 &nbsp; <span dir="ltr">rjafari.hse@gmail.com</span></div></aside>
+<div class="df"><select id="th" onchange="setTh(this.value)"><option value="a">🌓 تم خودکار</option><option value="l">☀️ تم روشن</option><option value="d">🌙 تم تاریک</option></select>نسخه برنامه: V.1.1 &nbsp; <a dir="ltr" href="mailto:rjafari.hse@gmail.com">rjafari.hse@gmail.com</a></div></aside>
 <main id="m"></main><div id="toast"></div><div id="prt"></div>
 <datalist id="dtr"></datalist><datalist id="dty"></datalist><datalist id="dtp"></datalist><datalist id="dco"></datalist><datalist id="dpl"></datalist>
 <script>
 const $=s=>document.querySelector(s),F=n=>(+n).toLocaleString('fa-IR',{useGrouping:false}),fm=m=>F(Math.floor(m/60))+':'+('۰'+F(m%60)).slice(-2);
 const H=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pd=s=>String(s).replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x]);
 const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const COL=['#f5b800','#e67e00','#7a5c00','#4a90a4','#c0392b','#2e8b57','#8e6bbf','#d4a017','#666','#e8c547'];
 const LN=[['tr','آموزش‌دهندگان'],['ty','انواع آموزش'],['tp','موضوعات آموزشی'],['co','پیمانکاران'],['pl','محل‌های آموزش']];
@@ -60,13 +89,16 @@ try{D=Object.assign(D,JSON.parse(localStorage.hseT||'{}'))}catch(e){}
 const save=()=>{try{localStorage.hseT=JSON.stringify(D)}catch(e){}};
 const toast=t=>{const x=$('#toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)};
 function g2j(gy,gm,gd){var g=[0,31,59,90,120,151,181,212,243,273,304,334],y=gm>2?gy+1:gy,d=355666+365*gy+~~((y+3)/4)-~~((y+99)/100)+~~((y+399)/400)+gd+g[gm-1],jy=-1595+33*~~(d/12053);d%=12053;jy+=4*~~(d/1461);d%=1461;if(d>365){jy+=~~((d-1)/365);d=(d-1)%365}return[jy,d<186?1+~~(d/31):7+~~((d-186)/30),1+(d<186?d%31:(d-186)%30)]}
+function j2g(jy,jm,jd){jy+=1595;var days=-355668+365*jy+~~(jy/33)*8+~~(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}var gd=days+1,sal=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31],gm;for(gm=0;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return[gy,gm,gd]}
+const dim=(y,m)=>m<7?31:m<12?30:(g2j(...j2g(y,12,30)).join()==[y,12,30].join()?30:29);
 const now=new Date(),J=g2j(now.getFullYear(),now.getMonth()+1,now.getDate());
 const js=(y,m,d)=>y+'/'+pad(m)+'/'+pad(d),pad=n=>String(n).padStart(2,'0');
 let PG='e',R='p',P=[{n:'',k:'شرکتی',c:''}],DT=js(...J),CH=[],ASC=true,SO='a',Q='',FL={y:'',m:'',t:''};
 function applyTh(){const t=D.th=='a'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):D.th=='d'?'dark':'light';document.documentElement.dataset.t=t}
 function setTh(v){D.th=v;save();applyTh()}
-function dr(o){$('#dr').classList.toggle('o',!!o);$('#ov').style.display=o?'block':'none'}
+function dr(o){document.documentElement.classList.toggle('lock',!!o);document.body.classList.toggle('lock',!!o);$('#dr').classList.toggle('o',!!o);$('#ov').style.display=o?'block':'none'}
 document.querySelectorAll('#dr nav button').forEach(b=>b.onclick=()=>{PG=b.dataset.p;dr(0);render()});
+document.addEventListener('touchmove',e=>{if($('#dr').classList.contains('o'))e.preventDefault()},{passive:false});
 let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});
 document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=Math.abs(e.changedTouches[0].clientY-ty);if(dy<60){if(dx>70&&tx<70)dr(1);if(dx<-70&&$('#dr').classList.contains('o'))dr(0)}});
 function fill(){const m={tr:'dtr',ty:'dty',tp:'dtp',co:'dco',pl:'dpl'};for(const k in m)$('#'+m[k]).innerHTML=D.l[k].map(x=>`<option value="${H(x)}">`).join('')}
@@ -74,36 +106,43 @@ function addTo(k,v){v=(v||'').trim();if(v&&!D.l[k].includes(v))D.l[k].push(v)}
 function render(){fill();document.querySelectorAll('#dr nav button').forEach(b=>b.classList.toggle('on',b.dataset.p==PG));
 $('#th').value=D.th;const T={e:'ثبت اطلاعات',r:'گزارشات',l:'لیست‌های کشویی',x:'خروجی و ورودی'};$('#ttl').textContent='⛑️ '+T[PG];({e:rE,r:rR,l:rL,x:rX})[PG]()}
 /* entry */
-function rE(){$('#m').innerHTML=`<div class=card>
-<label>📅 تاریخ<button class=in id=fd onclick=pickDate()>${F(DT.replace(/\//g,'-')).replace(/-/g,'/')}</button></label>
+function rE(){$('#m').innerHTML=`<div class=card><div class=ch><i>🗓️</i>اطلاعات پایه آموزش</div>
+<label>📅 تاریخ<button class=in id=fd onclick=pickDate()>${pd(DT)}</button></label>
 <label>🕐 ساعت<input type=time id=ft value="${pad(now.getHours())}:${pad(now.getMinutes())}"></label>
 <label>👤 آموزش‌دهنده<input id=ftr list=dtr placeholder="انتخاب یا تایپ"></label>
 <label>🏷️ نوع آموزش<input id=fty list=dty placeholder="انتخاب یا تایپ"></label>
 <label>📚 موضوع آموزش<input id=ftp list=dtp placeholder="انتخاب یا تایپ"></label>
 <label>📍 محل آموزش<input id=fpl list=dpl></label>
 <label>⏱️ مدت آموزش<div class=r><input type=number id=fh min=0 placeholder="ساعت"><input type=number id=fmi min=0 max=59 placeholder="دقیقه"></div></label></div>
-<div class=card><b>👥 افراد آموزش‌دیده</b><div id=pp style="margin-top:10px"></div><button class=b onclick=addP()>＋ افزودن فرد</button></div>
+<div class=card><div class=ch><i>👥</i>افراد آموزش‌دیده</div><div id=pp></div><button class=b onclick=addP()>＋ افزودن فرد</button></div>
 <button class=big onclick=saveS()>✔ ثبت آموزش</button>`;rP()}
 function rP(){$('#pp').innerHTML=P.map((p,i)=>`<div class=pr><input placeholder="نام و نام خانوادگی" value="${H(p.n)}" oninput="P[${i}].n=this.value"><select onchange="P[${i}].k=this.value;rP()"><option${p.k=='شرکتی'?' selected':''}>شرکتی</option><option${p.k=='پیمانکاری'?' selected':''}>پیمانکاری</option></select>${p.k=='پیمانکاری'?`<input list=dco placeholder="نام پیمانکار" value="${H(p.c)}" oninput="P[${i}].c=this.value" style="flex-basis:70%">`:''}<button class=b onclick="P.splice(${i},1);if(!P.length)addP();else rP()">✕</button></div>`).join('')}
 function addP(){P.push({n:'',k:'شرکتی',c:''});rP()}
-function pickDate(){const [y,m,d]=DT.split('/').map(Number),w=document.createElement('div');w.className='mo';
-w.innerHTML=`<div><b>انتخاب تاریخ</b><div class=r style="margin:12px 0"><select id=sy>${Array.from({length:21},(_,i)=>J[0]-10+i).map(v=>`<option value=${v}${v==y?' selected':''}>${F(v)}</option>`).join('')}</select><select id=sm>${MN.map((n,i)=>`<option value=${i+1}${i+1==m?' selected':''}>${n}</option>`).join('')}</select><select id=sd>${Array.from({length:31},(_,i)=>`<option value=${i+1}${i+1==d?' selected':''}>${F(i+1)}</option>`).join('')}</select></div><button class=big id=ok>تایید</button></div>`;
-document.body.appendChild(w);w.onclick=e=>{if(e.target==w)w.remove()};w.querySelector('#ok').onclick=()=>{DT=js(+$('#sy').value,+$('#sm').value,+$('#sd').value);w.remove();$('#fd').textContent=F(DT.replace(/\//g,'-')).replace(/-/g,'/')}}
+function pickDate(){let[y,m,d]=DT.split('/').map(Number);const w=document.createElement('div');w.className='mo';document.body.appendChild(w);
+const draw=()=>{const g=j2g(y,m,1),off=(new Date(g[0],g[1]-1,g[2]).getDay()+1)%7,n=dim(y,m);if(d>n)d=n;let c='';for(let i=0;i<off;i++)c+='<i></i>';for(let k=1;k<=n;k++)c+=`<b class="dy${k==d?' sel':''}${y==J[0]&&m==J[1]&&k==J[2]?' td':''}" data-d=${k}>${F(k)}</b>`;
+const ys=Array.from({length:21},(_,i)=>J[0]-10+i);if(!ys.includes(y))ys.push(y);
+w.innerHTML=`<div class=cal><div class=ch2><button class=nv data-n=-1>›</button><span><select id=sm>${MN.map((q,i)=>`<option value=${i+1}${i+1==m?' selected':''}>${q}</option>`).join('')}</select><select id=sy>${ys.sort().map(v=>`<option value=${v}${v==y?' selected':''}>${F(v)}</option>`).join('')}</select></span><button class=nv data-n=1>‹</button></div><div class=wk>${['ش','ی','د','س','چ','پ','ج'].map(x=>`<span>${x}</span>`).join('')}</div><div class=gd>${c}</div><div class=r style="margin-top:14px"><button class=b id=td style="flex:1">امروز</button><button class=big id=ok style="flex:2">✔ تایید</button></div></div>`;
+w.querySelectorAll('.dy').forEach(e=>e.onclick=()=>{d=+e.dataset.d;draw()});
+w.querySelectorAll('.nv').forEach(e=>e.onclick=()=>{m+=+e.dataset.n;if(m>12){m=1;y++}if(m<1){m=12;y--}draw()});
+w.querySelector('#sm').onchange=e=>{m=+e.target.value;draw()};w.querySelector('#sy').onchange=e=>{y=+e.target.value;draw()};
+w.querySelector('#td').onclick=()=>{[y,m,d]=J;draw()};
+w.querySelector('#ok').onclick=()=>{DT=js(y,m,d);w.remove();$('#fd').textContent=pd(DT)}};
+w.onclick=e=>{if(e.target==w)w.remove()};draw()}
 function saveS(){const v=i=>$('#'+i).value.trim(),du=(+v('fh')||0)*60+(+v('fmi')||0),ppl=P.filter(p=>p.n.trim()).map(p=>({n:p.n.trim(),k:p.k,c:p.k=='پیمانکاری'?p.c.trim():''}));
 if(!v('ftr')||!v('fty')||!v('ftp')||!du||!ppl.length)return toast('آموزش‌دهنده، نوع، موضوع، مدت و حداقل یک فرد را وارد کنید');
 D.s.push({d:DT,t:v('ft'),tr:v('ftr'),ty:v('fty'),tp:v('ftp'),pl:v('fpl'),du,p:ppl});
 addTo('tr',v('ftr'));addTo('ty',v('fty'));addTo('tp',v('ftp'));addTo('pl',v('fpl'));ppl.forEach(p=>addTo('co',p.c));save();P=[{n:'',k:'شرکتی',c:''}];toast('ثبت شد ✔');render()}
 /* reports */
 const flat=()=>D.s.flatMap(s=>s.p.map(p=>({s,p})));
-function rR(){$('#m').innerHTML=`<div class=tabs>${[['p','👥 افراد'],['t','📚 موضوعات'],['c','🥧 نمودار']].map(t=>`<button class="${R==t[0]?'on':''}" onclick="R='${t[0]}';rR()">${t[1]}</button>`).join('')}</div><div id=rb></div>`;({p:rPeople,t:rTopics,c:rCharts})[R]()}
+function rR(){const fl=flat(),tm=D.s.reduce((a,x)=>a+x.du*x.p.length,0);$('#m').innerHTML=`<div class=st><div><b>${F(D.s.length)}</b>جلسه</div><div><b>${F(new Set(fl.map(x=>x.p.n+'|'+x.p.k+'|'+x.p.c)).size)}</b>نفر</div><div><b>${fm(tm)}</b>نفر-ساعت</div></div><div class=tabs>${[['p','👥 افراد'],['t','📚 موضوعات'],['c','🥧 نمودار']].map(t=>`<button class="${R==t[0]?'on':''}" onclick="R='${t[0]}';rR()">${t[1]}</button>`).join('')}</div><div id=rb></div>`;({p:rPeople,t:rTopics,c:rCharts})[R]()}
 function rPeople(){$('#rb').innerHTML=`<div class=card><input id=q placeholder="🔍 جستجوی نام..." value="${H(Q)}" oninput="Q=this.value;lp()"><div class=r style="margin-top:8px"><select id=so onchange="SO=this.value;lp()"><option value=a${SO=='a'?' selected':''}>ترتیب حروف الفبا</option><option value=t${SO=='t'?' selected':''}>ترتیب زمان</option></select><button class=b onclick="ASC=!ASC;lp()" id=dirb></button></div></div><div class=card id=pl></div>`;lp()}
 function lp(){const M={};flat().forEach(({s,p})=>{const k=[p.n,p.k,p.c].join('|');(M[k]=M[k]||{...p,m:0,l:[]});M[k].m+=s.du;M[k].l.push(s)});
 let A=Object.values(M).filter(x=>x.n.includes(Q.trim()));A.forEach(x=>x.last=x.l.map(s=>s.d+s.t).sort().pop());
 A.sort((a,b)=>SO=='a'?a.n.localeCompare(b.n,'fa'):a.last.localeCompare(b.last));if(!ASC)A.reverse();
 $('#dirb').textContent=ASC?'↑ اول به آخر':'↓ آخر به اول';window.PA=A;
-$('#pl').innerHTML=A.length?A.map((x,i)=>`<div class=row onclick=pm(${i})><span>${H(x.n)}<span class=tag>${x.k=='پیمانکاری'?H(x.c||'پیمانکار'):'شرکتی'}</span></span><span class=mu>${fm(x.m)}</span></div>`).join(''):'<p class=mu>موردی یافت نشد</p>'}
+$('#pl').innerHTML=A.length?A.map((x,i)=>`<div class=row onclick=pm(${i})><div class=av>${H(x.n.trim()[0]||'؟')}</div><div class=gr><b>${H(x.n)}</b><small>${x.k=='پیمانکاری'?'🏗️ '+H(x.c||'پیمانکار'):'🏢 شرکتی'}</small></div><span class=pill>${fm(x.m)}</span></div>`).join(''):'<p class=mu>موردی یافت نشد</p>'}
 function modal(h){const w=document.createElement('div');w.className='mo';w.innerHTML='<div>'+h+'</div>';w.onclick=e=>{if(e.target==w)w.remove()};document.body.appendChild(w)}
-function pm(i){const x=PA[i];modal(`<b>${H(x.n)}</b><span class=tag>${x.k=='پیمانکاری'?H(x.c):'شرکتی'}</span><table style="margin-top:10px"><tr><th>موضوع</th><th>تاریخ</th><th>مدت</th><th>آموزش‌دهنده</th></tr>${x.l.sort((a,b)=>b.d.localeCompare(a.d)).map(s=>`<tr><td>${H(s.tp)}</td><td>${F(s.d.replace(/\//g,'-')).replace(/-/g,'/')}</td><td>${fm(s.du)}</td><td>${H(s.tr)}</td></tr>`).join('')}<tr><th>جمع کل</th><th></th><th>${fm(x.m)}</th><th></th></tr></table>`)}
+function pm(i){const x=PA[i];modal(`<b>${H(x.n)}</b><span class=tag>${x.k=='پیمانکاری'?H(x.c):'شرکتی'}</span><table style="margin-top:10px"><tr><th>موضوع</th><th>تاریخ</th><th>مدت</th><th>آموزش‌دهنده</th></tr>${x.l.sort((a,b)=>b.d.localeCompare(a.d)).map(s=>`<tr><td>${H(s.tp)}</td><td>${pd(s.d)}</td><td>${fm(s.du)}</td><td>${H(s.tr)}</td></tr>`).join('')}<tr><th>جمع کل</th><th></th><th>${fm(x.m)}</th><th></th></tr></table>`)}
 function rTopics(){const ys=[...new Set(D.s.map(s=>s.d.slice(0,4)))].sort();
 $('#rb').innerHTML=`<div class=card><div class=r><select onchange="FL.y=this.value;tt()"><option value="">همه سال‌ها</option>${ys.map(y=>`<option value=${y}${FL.y==y?' selected':''}>${F(y)}</option>`).join('')}</select><select onchange="FL.m=this.value;tt()"><option value="">همه ماه‌ها</option>${MN.map((n,i)=>`<option value=${pad(i+1)}${FL.m==pad(i+1)?' selected':''}>${n}</option>`).join('')}</select></div><select onchange="FL.t=this.value;tt()"><option value="">همه آموزش‌دهندگان</option>${D.l.tr.map(t=>`<option${FL.t==t?' selected':''}>${H(t)}</option>`).join('')}</select></div><div class=card id=tb></div>`;tt()}
 function tt(){const M={};D.s.filter(s=>(!FL.y||s.d.slice(0,4)==FL.y)&&(!FL.m||s.d.slice(5,7)==FL.m)&&(!FL.t||s.tr==FL.t)).forEach(s=>{const o=M[s.tp]=M[s.tp]||{c:0,k:0};s.p.forEach(p=>o[p.k=='شرکتی'?'c':'k']+=s.du)});
@@ -115,12 +154,12 @@ return`<div class=card><b>${title}</b><div class=dn><svg viewBox="0 0 200 200">$
 function rCharts(){$('#rb').innerHTML=donut(0,agg(s=>s.tp),'موضوعات آموزشی')+donut(1,agg((s,p)=>p.k),'نوع نیرو')+donut(2,agg((s,p)=>p.k=='پیمانکاری'?(p.c||'نامشخص'):''),'پیمانکاران')}
 document.addEventListener('click',e=>{const g=e.target.closest('.sg');if(g){const x=CH[g.dataset.c][g.dataset.i];$('#ct'+g.dataset.c).innerHTML=`<b>${fm(x.m)}</b><small>${H(x.l)}</small>`}});
 /* lists */
-function rL(){$('#m').innerHTML=LN.map(([k,n])=>`<div class=card><b>${n}</b><div class=r style="margin:8px 0"><input id=ad_${k} placeholder="افزودن مورد جدید"><button class=b onclick="addTo('${k}',$('#ad_${k}').value);save();rL()">＋</button></div>${D.l[k].map((x,i)=>`<span class=chip>${H(x)}<i onclick="D.l['${k}'].splice(${i},1);save();rL()">✕</i></span>`).join('')}</div>`).join('')}
+function rL(){$('#m').innerHTML=LN.map(([k,n])=>`<div class=card><div class=ch><i>🗂️</i>${n}</div><div class=r style="margin:8px 0"><input id=ad_${k} placeholder="افزودن مورد جدید"><button class=b onclick="addTo('${k}',$('#ad_${k}').value);save();rL()">＋</button></div>${D.l[k].map((x,i)=>`<span class=chip>${H(x)}<i onclick="D.l['${k}'].splice(${i},1);save();rL()">✕</i></span>`).join('')}</div>`).join('')}
 /* export/import */
 const COLS=['تاریخ','ساعت','آموزش‌دهنده','نوع آموزش','موضوع','محل','مدت (دقیقه)','نام و نام خانوادگی','نوع نیرو','پیمانکار'];
 const rows=()=>flat().map(({s,p})=>[s.d,s.t,s.tr,s.ty,s.tp,s.pl,s.du,p.n,p.k,p.c]);
-function rX(){$('#m').innerHTML=`<div class=card><b>خروجی</b><p class=mu>همه اطلاعات ثبت‌شده و گزارش‌ها</p><button class=big onclick=xl()>📗 خروجی اکسل</button><div style="height:8px"></div><button class=big onclick=pdf() style="background:var(--ac);border:1px solid var(--pr)">📕 خروجی PDF</button></div>
-<div class=card><b>دریافت گزارش (ورودی اکسل)</b><p class=mu>فایل اکسل خروجی همین برنامه را انتخاب کنید؛ داده‌ها به اطلاعات فعلی اضافه می‌شوند.</p><input type=file accept=".xlsx,.xls" onchange="imp(this.files[0])"></div>`}
+function rX(){$('#m').innerHTML=`<div class=card><div class=ch><i>📤</i>خروجی</div><p class=mu>همه اطلاعات ثبت‌شده و گزارش‌ها</p><button class=big onclick=xl()>📗 خروجی اکسل</button><div style="height:8px"></div><button class=big onclick=pdf() style="background:var(--ac);border:1px solid var(--pr)">📕 خروجی PDF</button></div>
+<div class=card><div class=ch><i>📥</i>دریافت گزارش (ورودی اکسل)</div><p class=mu>فایل اکسل خروجی همین برنامه را انتخاب کنید؛ داده‌ها به اطلاعات فعلی اضافه می‌شوند.</p><input type=file accept=".xlsx,.xls" onchange="imp(this.files[0])"></div>`}
 function pdf(){const r=rows();$('#prt').innerHTML=`<h3 dir=rtl style="text-align:center">گزارش آموزش‌های HSE</h3><table dir=rtl border=1 style="font-size:11px"><tr>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${H(c)}</td>`).join('')}</tr>`).join('')}</table>`;document.body.classList.add('pm');
 if(window.AB){setTimeout(()=>AB.print(),150);setTimeout(()=>addEventListener('touchstart',()=>document.body.classList.remove('pm'),{once:true}),2000)}else{window.onafterprint=()=>document.body.classList.remove('pm');setTimeout(()=>window.print(),100)}}
 /* mini xlsx (offline, no library) */
@@ -152,5 +191,6 @@ const s0=sh.find(s=>un(s[0])=='داده ها')||sh[0],tg=rl[s0[1]],a=psh(Z[tg[0]
 const key=s=>[s.d,s.t,s.tr,s.ty,s.tp,s.pl,s.du].join('|');
 a.forEach(r=>{if(!r||!r[0]||!r[7])return;const s={d:String(r[0]),t:String(r[1]||''),tr:String(r[2]||''),ty:String(r[3]||''),tp:String(r[4]||''),pl:String(r[5]||''),du:+r[6]||0,p:[]};let t=D.s.find(x=>key(x)==key(s));if(!t){t=s;D.s.push(s)}
 const p={n:String(r[7]),k:r[8]||'شرکتی',c:String(r[9]||'')};if(!t.p.some(q=>q.n==p.n&&q.k==p.k&&q.c==p.c)){t.p.push(p);n++}addTo('tr',s.tr);addTo('ty',s.ty);addTo('tp',s.tp);addTo('pl',s.pl);addTo('co',p.c)});save();toast(F(n)+' ردیف اضافه شد')}catch(e){toast('فایل نامعتبر است')}}
+setTimeout(()=>{const q=$('#sp');q.style.opacity=0;setTimeout(()=>q.remove(),300)},600);
 applyTh();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTh);render();
 </script></body></html>

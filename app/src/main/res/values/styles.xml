@@ -2,6 +2,6 @@
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">#F5B800</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowBackground">#FFF8DC</item>
+        <item name="android:windowBackground">#F5B800</item>
     </style>
 </resources>
