@@ -139,15 +139,20 @@ const pick=v=>{v=(v||'').trim();if(!v)return;addTo(k,v);save();w.remove();set(v)
 const dw=()=>{const q=$('#sq').value.trim(),L=D.l[k].filter(x=>x.includes(q));let h=q&&!D.l[k].includes(q)?`<div class="it add" data-v="${H(q)}">＋ افزودن «${H(q)}»</div>`:'';h+=L.map(x=>`<div class="it${x==cur?' on':''}" data-v="${H(x)}"><span>${H(x)}</span>${x==cur?'<b>✓</b>':''}</div>`).join('');$('#sl').innerHTML=h||'<p class=mu style="text-align:center">موردی نیست؛ نام را تایپ کنید تا اضافه شود</p>'};
 w.onclick=e=>{if(e.target==w)w.remove()};$('#sl').onclick=e=>{const t=e.target.closest('.it');if(t)pick(t.dataset.v)};$('#sq').oninput=dw;$('#sq').onkeydown=e=>{if(e.key=='Enter')pick($('#sq').value)};dw()}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-let DB;const idb=()=>DB||(DB=new Promise((res,rej)=>{try{const r=indexedDB.open('hseImg',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch(e){rej()}}));
-const iput=async(k,v)=>{try{const d=await idb();await new Promise((a,b)=>{const t=d.transaction('i','readwrite');t.objectStore('i').put(v,k);t.oncomplete=a;t.onerror=b})}catch(e){try{localStorage['hseI_'+k]=v}catch(x){}}};
-const iget=async k=>{try{const d=await idb(),r=await new Promise((a,b)=>{const q=d.transaction('i').objectStore('i').get(k);q.onsuccess=()=>a(q.result);q.onerror=b});if(r)return r}catch(e){}try{return localStorage['hseI_'+k]}catch(e){}};
-const idel=async k=>{try{const d=await idb();await new Promise((a,b)=>{const t=d.transaction('i','readwrite');t.objectStore('i').delete(k);t.oncomplete=a;t.onerror=b})}catch(e){}try{delete localStorage['hseI_'+k]}catch(e){}};
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),ms||3000))]);
+let DB;const idb=()=>DB||(DB=tmo(new Promise((res,rej)=>{try{const r=indexedDB.open('hseImg',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})));
+const iput=async(k,v)=>{if(window.AB){try{if(AB.imgPut(k,v))return true}catch(e){}}
+try{const d=await idb();await tmo(new Promise((a,b)=>{const t=d.transaction('i','readwrite');t.objectStore('i').put(v,k);t.oncomplete=a;t.onerror=b;t.onabort=b}));return true}catch(e){}
+try{localStorage['hseI_'+k]=v;return true}catch(x){return false}};
+const iget=async k=>{if(window.AB){try{const r=AB.imgGet(k);if(r)return r}catch(e){}}
+try{const d=await idb(),r=await tmo(new Promise((a,b)=>{const q=d.transaction('i').objectStore('i').get(k);q.onsuccess=()=>a(q.result);q.onerror=b}));if(r)return r}catch(e){}
+try{return localStorage['hseI_'+k]}catch(e){}};
+const idel=async k=>{if(window.AB){try{AB.imgDel(k)}catch(e){}}try{const d=await idb();await tmo(new Promise((a,b)=>{const t=d.transaction('i','readwrite');t.objectStore('i').delete(k);t.oncomplete=a;t.onerror=b}))}catch(e){}try{delete localStorage['hseI_'+k]}catch(e){}};
 const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};i.onerror=rej;i.src=u});
 const b2d=u=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(new Blob([u],{type:'image/jpeg'}))});
 const d2b=d=>Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0));
 function pickImg(cam){const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.cssText='position:fixed;left:-9999px;opacity:0';if(cam)i.setAttribute('capture','environment');else i.multiple=true;document.body.appendChild(i);
-i.onchange=async()=>{for(const f of i.files){if(PI.length>=12){toast('حداکثر ۱۲ تصویر برای هر جلسه');break}{let d;try{d=await shrink(f)}catch(e){if(f.size<6e6)d=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.onerror=()=>r(null);q.readAsDataURL(f)})}if(d){PI.push({id:uid(),d,nm:f.name||'',n:1});toast('✅ تصویر درج شد')}else toast('تصویر خوانده نشد')}}i.remove();rI()};i.click()}
+i.onchange=async()=>{if(i.files.length)toast('در حال پردازش تصویر...');for(const f of i.files){if(PI.length>=12){toast('حداکثر ۱۲ تصویر برای هر جلسه');break}{let d;try{d=await shrink(f)}catch(e){if(f.size<6e6)d=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.onerror=()=>r(null);q.readAsDataURL(f)})}if(d){PI.push({id:uid(),d,nm:f.name||'',n:1});toast('✅ تصویر درج شد')}else toast('تصویر خوانده نشد')}}i.remove();rI()};i.click()}
 function rI(){const e=$('#im');if(e)e.innerHTML=PI.map((x,i)=>`<div><div class=th><img src="${x.d}"><button onclick="PI.splice(${i},1);rI()">✕</button></div><small class=cap>✅ ${H(x.nm||'تصویر '+F(i+1))}</small></div>`).join('')}
 async function vi(sid,st){const s=D.s.find(x=>x.id==sid);if(!s||!(s.im||[]).length)return;const w=document.createElement('div');w.className='vw';const N=s.im.length;
 w.innerHTML='<button class=x>✕</button><div class=vs></div>'+(N>1?'<button class="vn vp">‹</button><button class="vn vx">›</button>':'')+'<div class=vc></div>';document.body.appendChild(w);
@@ -158,6 +163,7 @@ for(const id of s.im){const d=await iget(id),im=new Image();if(d)im.src=d;vs.app
 vs.scrollLeft=(st||0)*vs.clientWidth;upd()}
 const hyd=()=>document.querySelectorAll('img.tn[data-id]').forEach(async m=>{const d=await iget(m.dataset.id);if(d)m.src=d});
 const tns=s=>(s.im||[]).slice(0,4).map((id,i)=>`<img class=tn data-id="${id}" onclick="vi('${s.id}',${i})">`).join('')+(s.im.length>4?`<small class=mu>+${F(s.im.length-4)}</small>`:'');
+window.hseBack=()=>{const v=document.querySelector('.vw');if(v){v.remove();return true}const m=[...document.querySelectorAll('.mo')].pop();if(m){m.remove();return true}if($('#dr').classList.contains('o')){dr(0);return true}return false};
 /* entry */
 function rE(){$('#m').innerHTML=`${EDIT?'<div class=card style="background:var(--ac)"><b>✏️ در حال ویرایش جلسه</b></div>':''}<div class=card><div class=ch><i>🗓️</i>اطلاعات پایه آموزش</div>
 <label>📅 تاریخ<button class=in id=fd onclick=pickDate()>${pd(DT)}</button></label>
@@ -186,7 +192,7 @@ function getS(){const v=i=>$('#'+i).value.trim(),du=(+v('fh')||0)*60+(+v('fmi')|
 if(!F0.tr||!F0.ty||!F0.tp||!du||!ppl.length){toast('آموزش‌دهنده، نوع، موضوع، مدت و حداقل یک فرد را وارد کنید');return null}return{d:DT,t:v('ft'),tr:F0.tr,ty:F0.ty,tp:F0.tp,pl:F0.pl,du,p:ppl,im:PI.map(x=>x.id),nm:PI.map(x=>x.nm||'')}}
 const rst=()=>{F0={tr:'',ty:'',tp:'',pl:''};P=[{n:'',k:'شرکتی',c:''}];EDIT=null;EF={t:'',h:'',m:''};PI=[]};
 async function saveS(){const x=getS();if(!x)return;x.p.forEach(p=>addTo('co',p.c));const e=EDIT,old=e?(D.s.find(s=>s.id==e)||{}).im||[]:[];
-for(const m of PI)if(m.n)await iput(m.id,m.d);for(const id of old)if(!x.im.includes(id))await idel(id);
+const okI=new Set();for(const m of PI)if(!m.n||await iput(m.id,m.d))okI.add(m.id);const kp=PI.map(m=>okI.has(m.id)),bad=kp.filter(v=>!v).length;x.im=x.im.filter((_,i)=>kp[i]);x.nm=x.nm.filter((_,i)=>kp[i]);if(bad)toast('⚠️ ذخیره '+F(bad)+' تصویر ناموفق بود');for(const id of old)if(!x.im.includes(id))await idel(id);
 if(e){const i=D.s.findIndex(s=>s.id==e);if(i>=0)D.s[i]={...x,id:e}}else D.s.push(x);save();rst();if(e){DT=js(...J);PG='r';toast('ویرایش انجام شد ✔')}else toast('ثبت شد ✔');render()}
 function cancelE(){rst();DT=js(...J);PG='r';render()}
 async function ed(id){const s=D.s.find(x=>x.id==id);if(!s)return;document.querySelectorAll('.mo').forEach(e=>e.remove());EDIT=id;DT=s.d;F0={tr:s.tr,ty:s.ty,tp:s.tp,pl:s.pl};P=s.p.map(p=>({...p}));EF={t:s.t,h:Math.floor(s.du/60)||'',m:s.du%60||''};PI=[];for(const[k,m]of(s.im||[]).entries()){const d=await iget(m);if(d)PI.push({id:m,d,nm:(s.nm||[])[k]||''})}PG='e';render()}

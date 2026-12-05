@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.widget.Toast;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -18,7 +19,9 @@ import android.webkit.WebViewClient;
 
 import androidx.core.content.FileProvider;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
@@ -27,6 +30,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1;
     private static final int REQ_CAM = 2;
     private Uri camUri;
+    private long lastBack = 0;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -90,7 +94,66 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.hseBack?window.hseBack():false", v -> {
+            if ("true".equals(v)) return;
+            long n = System.currentTimeMillis();
+            if (n - lastBack < 2000) {
+                finish();
+            } else {
+                lastBack = n;
+                Toast.makeText(MainActivity.this, "برای خروج ۲ بار روی کلید عقب لمس کنید", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private File imgFile(String id) {
+        File dir = new File(getFilesDir(), "img");
+        dir.mkdirs();
+        return new File(dir, id.replaceAll("[^A-Za-z0-9_-]", "") + ".jpg");
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public boolean imgPut(String id, String dataUrl) {
+            try {
+                String b = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                byte[] d = Base64.decode(b, Base64.DEFAULT);
+                FileOutputStream o = new FileOutputStream(imgFile(id));
+                o.write(d);
+                o.close();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String imgGet(String id) {
+            try {
+                File f = imgFile(id);
+                if (!f.exists()) return "";
+                FileInputStream in = new FileInputStream(f);
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                in.close();
+                return "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void imgDel(String id) {
+            try {
+                imgFile(id).delete();
+            } catch (Exception e) {
+            }
+        }
+
         @JavascriptInterface
         public void save(String name, String b64) {
             try {
