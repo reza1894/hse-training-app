@@ -1,10 +1,12 @@
 package com.hse.training;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.print.PrintManager;
+import android.provider.MediaStore;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -23,6 +25,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private static final int REQ_FILE = 1;
+    private static final int REQ_CAM = 2;
+    private Uri camUri;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -51,7 +55,19 @@ public class MainActivity extends Activity {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = cb;
                 try {
-                    startActivityForResult(p.createIntent(), REQ_FILE);
+                    if (p.isCaptureEnabled()) {
+                        File dir = new File(getCacheDir(), "out");
+                        dir.mkdirs();
+                        File f = new File(dir, "cap_" + System.currentTimeMillis() + ".jpg");
+                        camUri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
+                        Intent ci = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        ci.putExtra(MediaStore.EXTRA_OUTPUT, camUri);
+                        ci.setClipData(ClipData.newRawUri("", camUri));
+                        ci.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivityForResult(ci, REQ_CAM);
+                    } else {
+                        startActivityForResult(p.createIntent(), REQ_FILE);
+                    }
                 } catch (Exception e) {
                     chooser = null;
                     return false;
@@ -65,7 +81,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        if (req == REQ_FILE && chooser != null) {
+        if (req == REQ_CAM && chooser != null) {
+            chooser.onReceiveValue(res == RESULT_OK && camUri != null ? new Uri[]{camUri} : null);
+            chooser = null;
+        } else if (req == REQ_FILE && chooser != null) {
             chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             chooser = null;
         }
@@ -85,7 +104,7 @@ public class MainActivity extends Activity {
                 final Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
                 runOnUiThread(() -> {
                     Intent i = new Intent(Intent.ACTION_SEND);
-                    i.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    i.setType(name.endsWith(".zip") ? "application/zip" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                     i.putExtra(Intent.EXTRA_STREAM, u);
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(Intent.createChooser(i, "ذخیره یا ارسال فایل"));
