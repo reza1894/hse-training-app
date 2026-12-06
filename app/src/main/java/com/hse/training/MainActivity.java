@@ -7,6 +7,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +18,7 @@ import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -25,22 +30,26 @@ import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> chooser;
-    private Intent pendingGallery;
     private Uri camUri;
     private long lastBack = 0;
     private static final int REQ_FILE = 1;
     private static final int REQ_CAM = 2;
     private static final int REQ_PERM = 3;
-    private static final int REQ_GAL = 4;
+    private static final int REQ_PICK = 4;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -52,6 +61,11 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setTextZoom(100);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -71,8 +85,6 @@ public class MainActivity extends Activity {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = cb;
                 try {
-                    String[] acc = p.getAcceptTypes();
-                    boolean img = acc != null && acc.length > 0 && acc[0] != null && acc[0].startsWith("image");
                     if (p.isCaptureEnabled()) {
                         File dir = new File(getCacheDir(), "out");
                         dir.mkdirs();
@@ -83,19 +95,6 @@ public class MainActivity extends Activity {
                         ci.setClipData(ClipData.newRawUri("", camUri));
                         ci.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         startActivityForResult(ci, REQ_CAM);
-                    } else if (img) {
-                        Intent gi = new Intent(Intent.ACTION_GET_CONTENT);
-                        gi.setType("image/*");
-                        gi.addCategory(Intent.CATEGORY_OPENABLE);
-                        gi.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-                        pendingGallery = gi;
-                        SharedPreferences sp = getSharedPreferences("hse", MODE_PRIVATE);
-                        if (!hasMediaPerm() && !sp.getBoolean("asked", false)) {
-                            sp.edit().putBoolean("asked", true).apply();
-                            requestPermissions(new String[]{mediaPerm()}, REQ_PERM);
-                        } else {
-                            startActivityForResult(gi, REQ_GAL);
-                        }
                     } else {
                         startActivityForResult(p.createIntent(), REQ_FILE);
                     }
@@ -120,16 +119,36 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         super.onRequestPermissionsResult(req, perms, res);
-        if (req != REQ_PERM) return;
-        Intent gi = pendingGallery;
-        pendingGallery = null;
-        if (chooser == null || gi == null) return;
-        try {
-            startActivityForResult(gi, REQ_GAL);
-        } catch (Exception e) {
-            chooser.onReceiveValue(null);
-            chooser = null;
+        if (req == REQ_PERM) launchPicker();
+    }
+
+    private void launchPicker() {
+        Intent[] tries = new Intent[3];
+        if (Build.VERSION.SDK_INT >= 33) {
+            Intent pi = new Intent(MediaStore.ACTION_PICK_IMAGES);
+            pi.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 12);
+            tries[0] = pi;
         }
+        Intent od = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        od.setType("image/*");
+        od.addCategory(Intent.CATEGORY_OPENABLE);
+        od.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        tries[1] = od;
+        Intent gc = new Intent(Intent.ACTION_GET_CONTENT);
+        gc.setType("image/*");
+        gc.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        tries[2] = gc;
+        Exception last = null;
+        for (Intent it : tries) {
+            if (it == null) continue;
+            try {
+                startActivityForResult(it, REQ_PICK);
+                return;
+            } catch (Exception e) {
+                last = e;
+            }
+        }
+        Toast.makeText(this, "باز کردن گالری ممکن نشد: " + last, Toast.LENGTH_LONG).show();
     }
 
     @Override
@@ -138,18 +157,28 @@ public class MainActivity extends Activity {
         if (req == REQ_CAM && chooser != null) {
             chooser.onReceiveValue(res == RESULT_OK && camUri != null ? new Uri[]{camUri} : null);
             chooser = null;
-        } else if (req == REQ_GAL && chooser != null) {
-            final ValueCallback<Uri[]> cb = chooser;
-            chooser = null;
-            final Uri[] uris = res == RESULT_OK ? WebChromeClient.FileChooserParams.parseResult(res, data) : null;
-            if (uris == null || uris.length == 0) {
-                cb.onReceiveValue(null);
-                return;
+        } else if (req == REQ_PICK) {
+            if (res != RESULT_OK || data == null) return;
+            final List<Uri> list = new ArrayList<>();
+            ClipData cd = data.getClipData();
+            if (cd != null) {
+                for (int i = 0; i < cd.getItemCount(); i++) list.add(cd.getItemAt(i).getUri());
+            } else if (data.getData() != null) {
+                list.add(data.getData());
             }
+            Toast.makeText(this, "در حال پردازش تصویر...", Toast.LENGTH_SHORT).show();
             new Thread(() -> {
-                final Uri[] out = new Uri[uris.length];
-                for (int i = 0; i < uris.length; i++) out[i] = copyIn(uris[i]);
-                runOnUiThread(() -> cb.onReceiveValue(out));
+                JSONArray arr = new JSONArray();
+                String err = "";
+                for (Uri u : list) {
+                    try {
+                        arr.put(processImage(u));
+                    } catch (Throwable e) {
+                        err = String.valueOf(e);
+                    }
+                }
+                final String js = "window.hseImgs&&window.hseImgs(" + JSONObject.quote(arr.toString()) + "," + JSONObject.quote(err) + ")";
+                runOnUiThread(() -> web.evaluateJavascript(js, null));
             }).start();
         } else if (req == REQ_FILE && chooser != null) {
             chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
@@ -157,10 +186,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Copies a picked image into the app's own cache so the WebView can read it without any storage permission.
-    private Uri copyIn(Uri u) {
+    private String displayName(Uri u) {
+        String name = "image.jpg";
         try {
-            String name = "img.jpg";
             Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
             if (c != null) {
                 try {
@@ -169,22 +197,52 @@ public class MainActivity extends Activity {
                     c.close();
                 }
             }
-            name = name.replaceAll("[^\\p{L}\\p{N}._-]", "_");
-            File dir = new File(getCacheDir(), "out/pick" + System.nanoTime());
-            dir.mkdirs();
-            File f = new File(dir, name);
-            InputStream in = getContentResolver().openInputStream(u);
-            if (in == null) return u;
-            FileOutputStream o = new FileOutputStream(f);
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
-            in.close();
-            o.close();
-            return FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
         } catch (Exception e) {
-            return u;
         }
+        return name;
+    }
+
+    // Reads a picked image, fixes its rotation, shrinks it (max 1280px) and returns it as a JPEG data URL.
+    private JSONObject processImage(Uri u) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        InputStream in = getContentResolver().openInputStream(u);
+        if (in == null) throw new Exception("open");
+        BitmapFactory.decodeStream(in, null, o);
+        in.close();
+        int max = Math.max(o.outWidth, o.outHeight);
+        int ss = 1;
+        while (max / (ss * 2) >= 1280) ss *= 2;
+        o = new BitmapFactory.Options();
+        o.inSampleSize = ss;
+        in = getContentResolver().openInputStream(u);
+        if (in == null) throw new Exception("open");
+        Bitmap bm = BitmapFactory.decodeStream(in, null, o);
+        in.close();
+        if (bm == null) throw new Exception("decode");
+        int deg = 0;
+        try {
+            in = getContentResolver().openInputStream(u);
+            if (in != null) {
+                int ori = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
+                in.close();
+                if (ori == 6) deg = 90;
+                else if (ori == 3) deg = 180;
+                else if (ori == 8) deg = 270;
+            }
+        } catch (Exception e) {
+        }
+        float k = Math.min(1f, 1280f / Math.max(bm.getWidth(), bm.getHeight()));
+        Matrix m = new Matrix();
+        m.postScale(k, k);
+        if (deg != 0) m.postRotate(deg);
+        Bitmap r = Bitmap.createBitmap(bm, 0, 0, bm.getWidth(), bm.getHeight(), m, true);
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        r.compress(Bitmap.CompressFormat.JPEG, 72, bo);
+        JSONObject j = new JSONObject();
+        j.put("name", displayName(u));
+        j.put("d", "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP));
+        return j;
     }
 
     private void deleteRec(File f) {
@@ -217,6 +275,19 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface
+        public void pickGallery() {
+            runOnUiThread(() -> {
+                SharedPreferences sp = getSharedPreferences("hse", MODE_PRIVATE);
+                if (!hasMediaPerm() && !sp.getBoolean("asked", false)) {
+                    sp.edit().putBoolean("asked", true).apply();
+                    requestPermissions(new String[]{mediaPerm()}, REQ_PERM);
+                } else {
+                    launchPicker();
+                }
+            });
+        }
+
         @JavascriptInterface
         public boolean imgPut(String id, String dataUrl) {
             try {
