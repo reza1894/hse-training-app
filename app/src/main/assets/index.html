@@ -221,7 +221,7 @@ const hyd=()=>document.querySelectorAll('img.tn[data-id]').forEach(async m=>{con
 const tns=s=>(s.im||[]).slice(0,4).map((id,i)=>`<img class=tn data-id="${id}" onclick="vi('${s.id}',${i})">`).join('')+(s.im.length>4?`<small class=mu>+${F(s.im.length-4)}</small>`:'');
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-window.hseBack=()=>{const v=document.querySelector('.vw');if(v){v.remove();return true}const m=[...document.querySelectorAll('.mo')].pop();if(m){m.remove();return true}if($('#dr').classList.contains('o')){dr(0);return true}if(PG=='e'&&STEP>1){prevS();return true}return false};
+window.hseBack=()=>{const v=document.querySelector('.vw');if(v){v.remove();return true}const m=[...document.querySelectorAll('.mo')].pop();if(m){m.remove();return true}if($('#dr').classList.contains('o')){dr(0);return true}if(PG=='e'){if(STEP>1)prevS();else exitE();return true}return false};
 window.hseImgs=(json,err)=>{let n=0;try{for(const x of JSON.parse(json)){if(PI.length>=12){toast('حداکثر ۱۲ تصویر برای هر جلسه');break}PI.push({id:uid(),d:x.d,nm:x.name||'',n:1});n++}}catch(e){}rI();if(n)toast('✅ '+F(n)+' تصویر درج شد');else toast('تصویر خوانده نشد'+(err?' ('+String(err).slice(0,60)+')':''))};
 /* entry */
 function prevS(){if(STEP>1){STEP--;render()}}
